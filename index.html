@@ -61,4 +61,53 @@ function delTour(i){tournaments.splice(i,1);put('csTournaments',tournaments);ren
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 render();renderScore();
 </script>
+  
+<!-- Supabase connection -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://gdceqlyfsewrisnlkkac.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_3_OrkAIGwOI7tNHvmoitbA_2uZO9M1o";
+
+const supabaseClient = supabase.createClient(
+  https://gdceqlyfsewrisnlkkac.supabase.co/rest/v1/,
+  sb_publishable_3_OrkAIGwOI7tNHvmoitbA_2uZO9M1o
+);
+
+// Load matches from database
+async function loadMatches() {
+  const { data, error } = await supabaseClient
+    .from("matches")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Match loading error:", error);
+    return;
+  }
+
+  console.log("CricScore matches:", data);
+
+  // Next step: display these matches on CricScore
+}
+
+// Real-time database listener
+supabaseClient
+  .channel("cricscore-live")
+  .on(
+    "postgres_changes",
+    {
+      event: "*",
+      schema: "public",
+      table: "matches"
+    },
+    () => loadMatches()
+  )
+  .subscribe();
+
+loadMatches();
+</script>
+</body>
+</html>
+
 </body></html>
